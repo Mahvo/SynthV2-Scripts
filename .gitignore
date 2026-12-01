@@ -4,3 +4,5 @@ docs/dreamtonics-api/
 /musicxml-to-svp/musicxml-to-svp
 
 musicxml-to-svp/testdata/*.svp
+
+*.exe

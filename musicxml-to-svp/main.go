@@ -147,7 +147,7 @@ func main() {
 	// Assign voices if requested.
 	if *voiceFlag != "" && *voiceFlag != "none" {
 		assignVoices(project.Tracks, strings.ToLower(*voiceFlag), *relaxedFlag, *panFlag)
-		setNoteAttributes(project.Library)
+		//setNoteAttributes(project.Library)
 	}
 
 	// Parse custom lyric replacements.

@@ -196,7 +196,7 @@ func applyChoirToTracks(tracks []*SVPTrack, infos []voice.TrackInfo, choir voice
 		Language:    choir.Language,
 		Phoneset:    choir.Phoneset,
 		BackendType: "SVR3",
-		Version:     "202",
+		Version:     "205",
 	}
 
 	for i, t := range tracks {
@@ -272,8 +272,12 @@ func applyPhonemes(library []*SVPGroup, conv *phonemes.Converter) {
 			result := conv.Convert(note.Lyrics)
 			if result.Phonemes != "" {
 				note.Phonemes = result.Phonemes
-				note.Takes.LanguageOverride = result.Language
-				note.Takes.PhonesetOverride = result.Phoneset
+
+				if result.Phoneset != "xsampa" {
+					note.Takes.LanguageOverride = result.Language
+				}
+
+    			note.Takes.PhonesetOverride = result.Phoneset
 			}
 		}
 	}

@@ -159,15 +159,15 @@ func ParseVoicePart(name string) VoicePart {
 	first := fields[0]
 
 	switch first {
-	case "soprano", "sop":
+	case "soprano", "sop", "s1", "s2", "s.":
 		return Soprano
-	case "alto":
+	case "alto", "a", "a.", "a1", "a2":
 		return Alto
-	case "tenor":
+	case "tenor", "t", "t.":
 		return Tenor
 	case "baritone", "bariton":
 		return Baritone
-	case "bass":
+	case "bass", "b", "b.":
 		return Bass
 	default:
 		return Unknown

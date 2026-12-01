@@ -39,7 +39,7 @@ func (c *Converter) Prefer(lang string, always bool) {
 }
 
 // New creates a Converter for the given source language.
-// Supported: "estonian", "karelian", "latvian", "german", "latin".
+// Supported: "estonian", "karelian", "latvian", "german", "latin", "finnish".
 func New(lang string) *Converter {
 	switch strings.ToLower(lang) {
 	case "estonian":
@@ -52,6 +52,8 @@ func New(lang string) *Converter {
 		return newGerman()
 	case "latin":
 		return newLatin()
+	case "finnish":
+		return newFinnish()
 	default:
 		return nil
 	}
@@ -71,7 +73,7 @@ func (c *Converter) Convert(word string) Result {
 	lower := strings.ToLower(word)
 
 	switch lower {
-	case "-", "+", "sil", "br", "sp", "ap", "":
+	case "-", "+", "br", "sp", "ap", "":
 		return Result{}
 	}
 

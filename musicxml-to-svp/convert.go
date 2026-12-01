@@ -128,38 +128,78 @@ func lyricText(lyric *musicxml.Lyric) string {
 	return sb.String()
 }
 
+func parseVerseNumber(s string) (int, error) {
+    // Dorico: "1", "2", ...
+    if n, err := strconv.Atoi(s); err == nil {
+        return n, nil
+    }
+
+    // Sibelius: "part1verse1", "part2verse3", ...
+    if i := strings.LastIndex(s, "verse"); i >= 0 {
+        return strconv.Atoi(s[i+len("verse"):])
+    }
+
+    return 0, fmt.Errorf("unknown verse number: %q", s)
+}
+
 // extractLyric returns the lyric text for a verse together with its syllabic
 // value ("single", "begin", "middle", "end", or "" when unspecified).
 func extractLyric(note *musicxml.Note, verse int) (text, syllabic string) {
 	if verse > 0 {
-		// Look for exact match first, then fall back to highest lyric number ≤ verse.
 		bestNum := 0
 		bestText, bestSyllabic := "", ""
+
+		// Fallback when only one lyric is available.
+		var fallbackText, fallbackSyllabic string
+		lyricCount := 0
+
 		for _, lyric := range note.Lyric {
 			text := lyricText(lyric)
 			if text == "" {
 				continue
 			}
-			num, err := strconv.Atoi(lyric.Number)
+
+			lyricCount++
+			fallbackText = text
+			fallbackSyllabic = lyric.Syllabic
+
+			num, err := parseVerseNumber(lyric.Number)
 			if err != nil {
 				continue
 			}
+
 			if num == verse {
 				return text, lyric.Syllabic
 			}
+
 			if num <= verse && num > bestNum {
 				bestNum = num
-				bestText, bestSyllabic = text, lyric.Syllabic
+				bestText = text
+				bestSyllabic = lyric.Syllabic
 			}
 		}
-		return bestText, bestSyllabic
+
+		// Preserve existing verse selection when a match exists.
+		if bestNum > 0 {
+			return bestText, bestSyllabic
+		}
+
+		// If the note has exactly one lyric, use it regardless
+		// of its verse number.
+		if lyricCount == 1 {
+			return fallbackText, fallbackSyllabic
+		}
+
+		return "", ""
 	}
+
 	// No verse filtering: return first non-empty lyric.
 	for _, lyric := range note.Lyric {
 		if text := lyricText(lyric); text != "" {
 			return text, lyric.Syllabic
 		}
 	}
+
 	return "", ""
 }
 
